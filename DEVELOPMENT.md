@@ -27,7 +27,7 @@
 | `make coverage-branch` | 100% branches (nightly) | Coverage (branches) |
 | `make deny` | RustSec advisories, licences, bans (no OpenSSL), sources | Dependency policy |
 | `make complexity` | cyclomatic 10, cognitive 15, Halstead difficulty 30, 60 lines per function, 500 lines per file, every tracked `.rs` | Complexity ceilings |
-| `make versions`, `make package-check`, `make api-check` | version restatements and the release toolchain, package allow-list, semver against crates.io | Release checks |
+| `make versions`, `make package-check`, `make api-check` | version restatements, `fuzz/Cargo.lock` sync and the release toolchain, package allow-list, semver against crates.io | Release checks |
 | `make conformance` | the kit, the live blocking test, every example, every README block | Conformance |
 | `make bench-smoke` | each benchmark once | Build and Conformance |
 | `make fuzz` | each cargo-fuzz target for 60 s | Fuzz (pull requests) |
@@ -65,7 +65,9 @@ is 60 requests a minute per principal and the kit has 119 vectors.
 
 `fuzz/` is a crate of its own (`cargo +nightly fuzz run <target>`):
 `problem` feeds a status and body to the problem parser, `response` a 2xx
-body to every answer type. Seeds are in `fuzz/seeds/`.
+body to every answer type. Seeds are in `fuzz/seeds/`. `make versions`
+checks `fuzz/Cargo.lock` with `--locked` and keeps the crate's runtime
+dependencies aligned with `Cargo.lock`.
 
 ## Release model
 

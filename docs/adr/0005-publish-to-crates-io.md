@@ -51,3 +51,13 @@ checked by `scripts/check-package.sh` in CI.
   `DEVELOPMENT.md` never asks for one after the first release.
 - API breakage is checked against the newest crates.io release with
   cargo-semver-checks from the first release on.
+
+## Outcome
+
+Recorded 2026-11-18: `0.0.40` was published to crates.io on 2026-11-17
+from its signed tag using the one-time `CRATES_IO_BOOTSTRAP_TOKEN`
+secret in the `release` environment. Immediately afterwards, the
+crates.io trusted publisher (`sebastienrousseau/crypto-service-sdk-rust`,
+workflow `release.yml`, environment `release`) was registered and the
+bootstrap secret was deleted; `0.0.41` removed the bootstrap token path
+from `.github/workflows/release.yml` so only trusted publishing remains.

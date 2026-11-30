@@ -99,9 +99,25 @@ impl fmt::Display for ApiError {
         write!(
             f,
             "crypto-service API error: HTTP {} {} ({})",
-            self.status, self.problem.title, self.problem.kind
+            self.status,
+            escape_controls(&self.problem.title),
+            escape_controls(&self.problem.kind),
         )
     }
+}
+
+/// Replaces Unicode control characters with `char::escape_default` so
+/// server-written text cannot inject newlines or terminal escapes into logs.
+fn escape_controls(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if ch.is_control() {
+            out.extend(ch.escape_default());
+        } else {
+            out.push(ch);
+        }
+    }
+    out
 }
 
 impl std::error::Error for ApiError {}

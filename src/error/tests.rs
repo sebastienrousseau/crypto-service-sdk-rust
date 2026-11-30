@@ -60,6 +60,23 @@ fn error_accessors_cover_every_kind() {
     assert!(config.problem().is_none());
 }
 
+#[test]
+fn api_error_display_escapes_control_characters_without_changing_problem() {
+    let mut problem = Problem::blank(502);
+    problem.title = String::from("Bad\nGateway\x1b[31m");
+    problem.kind = String::from("urn:example:\r\t\x07\u{0085}");
+    let api = ApiError {
+        status: 502,
+        problem,
+    };
+    assert_eq!(
+        api.to_string(),
+        r"crypto-service API error: HTTP 502 Bad\nGateway\u{1b}[31m (urn:example:\r\t\u{7}\u{85})"
+    );
+    assert_eq!(api.problem().title, "Bad\nGateway\x1b[31m");
+    assert_eq!(api.problem().kind, "urn:example:\r\t\x07\u{0085}");
+}
+
 struct Broken;
 
 impl Read for Broken {

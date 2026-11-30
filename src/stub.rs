@@ -118,13 +118,11 @@ pub(crate) fn silent() -> String {
     url
 }
 
-/// A loopback URL whose port is bound but not listening, so a connection
-/// is refused; the port stays reserved while the socket lives.
-pub(crate) fn refused() -> (String, tokio::net::TcpSocket) {
-    let socket = tokio::net::TcpSocket::new_v4().expect("socket");
-    socket
-        .bind("127.0.0.1:0".parse().expect("addr"))
-        .expect("bind");
-    let url = format!("http://{}", socket.local_addr().expect("local addr"));
-    (url, socket)
+/// A loopback URL where nothing is listening, so a connection is
+/// immediately refused (`ECONNREFUSED`) on both Linux and macOS.
+/// Holding a bound, unlistened `TcpSocket` drops SYNs on macOS XNU
+/// until the request timeout instead of sending `RST`.
+pub(crate) fn refused() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    format!("http://{}", listener.local_addr().expect("local addr"))
 }

@@ -298,7 +298,7 @@ async fn the_deadline_bounds_the_whole_call() {
 
 #[tokio::test]
 async fn a_refused_connection_is_a_transport_error() {
-    let (url, _socket) = refused();
+    let url = refused();
     let client = Client::new(url).expect("client");
     let error = client.health().await.expect_err("refused");
     let Error::Transport(transport) = &error else {
@@ -348,7 +348,7 @@ async fn a_stateful_call_is_not_retried_after_a_504_or_a_lost_connection() {
     assert_eq!(error.status(), Some(504));
     let first = seen.recv().expect("one request");
     assert_eq!(first.request_line, "POST /v2/keys/delete HTTP/1.1");
-    let (url, _socket) = refused();
+    let url = refused();
     let error = retrying(url)
         .keys_delete(&request)
         .await
@@ -371,7 +371,7 @@ async fn a_stateful_call_is_retried_after_429_and_503() {
 
 #[tokio::test]
 async fn an_idempotent_call_is_retried_after_a_lost_connection() {
-    let (url, _socket) = refused();
+    let url = refused();
     let error = retrying(url).health().await.expect_err("refused");
     assert!(matches!(error, Error::Transport(_)));
 }
@@ -443,7 +443,7 @@ fn requests_show_no_header_values_or_body_in_debug() {
 
 #[tokio::test]
 async fn a_body_that_cannot_be_encoded_is_never_sent() {
-    let client = Client::new(refused().0).expect("client");
+    let client = Client::new(refused()).expect("client");
     let mut bad = BTreeMap::new();
     bad.insert(vec![1u8], 1u8);
     let outcome = client
