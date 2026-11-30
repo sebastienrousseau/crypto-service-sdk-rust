@@ -186,8 +186,8 @@ class VerifyReleaseTag(unittest.TestCase):
         has_main = _run(["git", "rev-parse", "--verify", "origin/main"], ROOT)
         if has_tag.returncode != 0 or has_main.returncode != 0:
             return
-        anc = _run(["git", "merge-base", "--is-ancestor", "v0.0.40", "origin/main"], ROOT)
-        if anc.returncode != 0:
+        ancestor = _run(["git", "merge-base", "--is-ancestor", "v0.0.40", "origin/main"], ROOT)
+        if ancestor.returncode != 0:
             return
         sha = _run(["git", "rev-parse", "refs/tags/v0.0.40^{commit}"], ROOT).stdout.strip()
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
