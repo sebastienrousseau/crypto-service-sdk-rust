@@ -62,8 +62,9 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  # The main-branch rustdoc under /api/ is built into site/api/, and re-joins
+  # the nav once GitHub Pages and PAGES_ENABLED are turned on (DEVELOPMENT.md).
   - API reference (docs.rs): https://docs.rs/crypto-service-sdk
-  - API reference (main): https://sebastienrousseau.github.io/crypto-service-sdk-rust/api/crypto_service_sdk/
   - Architecture: ARCHITECTURE.md
   - Ecosystem comparison: COMPARISON.md
   - Benchmarks: BENCHMARKS.md
