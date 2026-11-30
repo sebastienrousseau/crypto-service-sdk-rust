@@ -134,7 +134,7 @@ to an HTTP client library.
 | CWE-201, CWE-522 credentials sent to the wrong party | Base URL without user info; redirects refused; `send_raw` paths from `/` only, so a path cannot change the host | `the_builder_refuses_bad_urls`, `a_redirect_is_returned_not_followed_with_the_credentials`, `send_raw_refuses_a_path_that_would_change_the_host` |
 | CWE-295 improper certificate validation; OWASP A02 | rustls with the platform verifier, no option to disable it; OpenSSL and native-tls banned | `ReqwestTransport::with_limit`, `deny.toml` |
 | CWE-319 cleartext transmission | `https://` is supported and recommended; `http://` is accepted (see below) | `check_base_url` |
-| CWE-113, CWE-93 header injection (CRLF) | Credentials and `traceparent` must be valid header values or `build` fails | `the_builder_refuses_bad_headers_and_redacts_credentials` |
+| CWE-113, CWE-93, CWE-117 header and log injection | Credentials and `traceparent` must be valid header values or `build` fails; `ApiError`'s `Display` escapes control characters in `title` and `type` | `the_builder_refuses_bad_headers_and_redacts_credentials`, `api_error_display_escapes_control_characters_without_changing_problem` |
 | CWE-20 improper input validation | Typed requests serialised by serde; answers decoded into typed structs; hex and base64 strictly parsed | `hex_refuses_odd_lengths_and_other_characters`, `base64_is_standard_and_padded`, `a_2xx_body_of_the_wrong_shape_is_a_decode_error_without_the_value`, fuzz targets `problem` and `response` |
 | CWE-400, CWE-770 resource exhaustion | Body limit of 64 MiB after decompression; per-attempt timeout and optional deadline; retries capped and a long `Retry-After` ends them | `the_body_limit_and_a_cut_body_are_transport_errors`, `a_silent_server_times_out_each_attempt`, `the_deadline_bounds_the_whole_call`, `retries_stop_at_the_budget_or_a_long_retry_after` |
 | CWE-190 integer overflow | Saturating arithmetic in backoff, bounded types in `Retry-After` date parsing; an oversize number of seconds becomes `u64::MAX` and ends retries | `backoff_is_full_jitter_under_a_doubling_cap`, `retry_after_refuses_anything_else` |
@@ -157,11 +157,11 @@ to an HTTP client library.
 - **Copies outside the SDK's control.** Request bodies handed to the
   HTTP stack, the credential `HeaderValue`s, and copies the allocator or
   `hyper` make are not zeroised (SECURITY.md says so).
-- **Server-written text in errors.** `ApiError`'s `Display` shows the
-  problem's `title` and `type`, and `Debug` the whole problem, as the
-  server wrote them. A hostile server could put misleading text or
-  control characters there; a caller that logs errors from an untrusted
-  server should escape them.
+- **Server-written text in errors.** `ApiError`'s `Display` escapes
+  control characters in the problem's `title` and `type`, while `Debug`
+  and `Problem` keep the exact strings the server sent. A hostile server
+  could still put misleading text there, or control characters in
+  `Problem`'s fields when a caller logs `Debug` or `detail` directly.
 - **A custom `Transport`** takes over boundary 2 (above).
 - **Single maintainer.** Review is by the maintainer and CI; see
   [Governance](project/governance.md).

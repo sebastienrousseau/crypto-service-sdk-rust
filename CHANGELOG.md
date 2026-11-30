@@ -36,6 +36,10 @@ All notable changes to this crate are recorded here. The format follows
   `Error::Config`, sending nothing. Appended to the base URL, a path such
   as `.evil.example/x` or `@evil.example/x` named another host, which
   then received the client's credentials.
+- `ApiError`'s `Display` escapes control characters in the problem's
+  `title` and `type` (`char::escape_default`), so server-written error
+  text cannot inject newlines or terminal escape sequences into logs,
+  while leaving `Problem`'s fields unchanged.
 
 ## [0.0.40] - 2026-11-16
 
