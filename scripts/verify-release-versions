@@ -3,7 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 #
 # Fails when any restatement of the crate version disagrees with
-# Cargo.toml, the single source of truth: both lockfiles, CITATION.cff,
+# Cargo.toml, the single source of truth: both lockfiles (plus that
+# fuzz/Cargo.lock resolves --locked and locks the same runtime
+# dependency versions as Cargo.lock), CITATION.cff,
 # the CHANGELOG heading, the SECURITY.md and SUPPORT.md support tables,
 # the README install snippet, the docs home page and the bug report form;
 # and that the release jobs use the toolchain mise.toml pins.
@@ -42,6 +44,25 @@ locked() {
 
 locked Cargo.lock
 locked fuzz/Cargo.lock
+if ! "${CARGO:-cargo}" metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null; then
+  echo "verify-release-versions: fuzz/Cargo.lock is out of date with Cargo.toml or fuzz/Cargo.toml" >&2
+  failures=$((failures + 1))
+fi
+if ! python3 -I -c '
+import sys, tomllib
+from pathlib import Path
+deps = set(tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["dependencies"])
+def locked_versions(path: str) -> dict[str, str]:
+    pkgs = tomllib.loads(Path(path).read_text(encoding="utf-8"))["package"]
+    return {p["name"]: p["version"] for p in pkgs if p["name"] in deps}
+root, fuzz = locked_versions("Cargo.lock"), locked_versions("fuzz/Cargo.lock")
+drift = [f"{k} ({root.get(k)} != {fuzz.get(k)})" for k in sorted(deps) if root.get(k) != fuzz.get(k)]
+if drift:
+    print("verify-release-versions: fuzz/Cargo.lock drifts from Cargo.lock: " + ", ".join(drift), file=sys.stderr)
+    sys.exit(1)
+'; then
+  failures=$((failures + 1))
+fi
 expect CITATION.cff "version: \"$version\""
 expect SECURITY.md "| \`$version\` | Current"
 expect SUPPORT.md "| \`$version\` | Current"
