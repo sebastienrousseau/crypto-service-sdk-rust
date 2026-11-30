@@ -4,8 +4,9 @@
 # Releases crypto-service-sdk from a signed, annotated tag `v<version>`
 # whose message is `crypto-service-sdk-rust v<version>`:
 #
-#   1. build: checks the tag is annotated with that message, checks
-#      every version restatement against the tag, packages
+#   1. build: checks the tag is on `main`, annotated with that message,
+#      and signed by a key in `main`'s `KEYS.asc`; checks every version
+#      restatement against the tag, packages
 #      the crate (`cargo package`, which also builds it), checks the
 #      package contents, writes the CycloneDX SBOM and SHA256SUMS, and
 #      attests the build provenance of every file;
@@ -79,27 +80,15 @@ jobs:
           version="$(cargo metadata --locked --no-deps --format-version 1 \
             | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: The tag is annotated as `crypto-service-sdk-rust <tag>`
+      - name: The tag is annotated as `crypto-service-sdk-rust <tag>`, on `main`
         if: github.ref_type == 'tag'
         env:
           REF_NAME: ${{ github.ref_name }}
         run: |
-          git fetch --quiet --force origin "refs/tags/$REF_NAME:refs/tags/$REF_NAME"
-          if [ "$(git cat-file -t "refs/tags/$REF_NAME")" != tag ]; then
-            echo "::error::$REF_NAME is a lightweight tag; releases need a signed annotated tag"
-            exit 1
-          fi
-          subject="$(git tag -l --format='%(contents:subject)' "$REF_NAME")"
-          if [ "$subject" != "crypto-service-sdk-rust $REF_NAME" ]; then
-            echo "::error::tag message is '$subject', expected 'crypto-service-sdk-rust $REF_NAME'"
-            exit 1
-          fi
-          if ! git tag -l --format='%(contents:signature)' "$REF_NAME" | grep -q 'BEGIN SSH SIGNATURE\|BEGIN PGP SIGNATURE'; then
-            echo "::error::$REF_NAME carries no signature"
-            exit 1
-          fi
-          git config gpg.ssh.allowedSignersFile KEYS.asc
-          git verify-tag "$REF_NAME"
+          git fetch --quiet --force origin \
+            "refs/heads/main:refs/remotes/origin/main" \
+            "refs/tags/$REF_NAME:refs/tags/$REF_NAME"
+          scripts/verify-release-tag.sh "$REF_NAME"
       - name: Every version restatement agrees (with the tag on a release)
         env:
           REF_NAME: ${{ github.ref_name }}

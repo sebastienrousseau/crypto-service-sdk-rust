@@ -101,9 +101,9 @@ Paths below are relative to the
    bans OpenSSL and native-tls (`deny.toml`).
 5. **CI and release.** Workflows run with read-only tokens by default,
    actions pinned to commit SHAs; the release needs a signed annotated
-   tag verified against `KEYS.asc`, the `release` environment with a
-   required reviewer, and publishes with a short-lived crates.io
-   trusted-publishing token.
+   tag on `main` verified against `main`'s `KEYS.asc`, the `release`
+   environment with a required reviewer, and publishes with a
+   short-lived crates.io trusted-publishing token.
 
 A custom `Transport` (`ClientBuilder::transport`) moves boundary 2 into
 the caller's code: it receives the credentials and bodies, and the
