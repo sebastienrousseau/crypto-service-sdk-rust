@@ -7,8 +7,8 @@
 
 | Version | Status | Security fixes |
 | :--- | :--- | :--- |
-| `0.0.41` | Current (in preparation on `main`) | Yes |
-| `0.0.40` | First release, latest on crates.io | Yes, until 0.0.41 is out |
+| `0.0.41` | Current | Yes |
+| `0.0.40` | Previous (upgrade to 0.0.41) | No |
 
 0.0.40 was the first release, in lockstep with the Crypto Service SDKs.
 The latest release receives security fixes; an older release is fixed by

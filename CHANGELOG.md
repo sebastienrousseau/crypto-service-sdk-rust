@@ -7,7 +7,7 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions move in
 `0.0.1` steps, in lockstep with the Crypto Service SDKs.
 
-## [0.0.41] - Unreleased
+## [0.0.41] - 2026-11-30
 
 ### Added
 
@@ -16,7 +16,8 @@ All notable changes to this crate are recorded here. The format follows
   each with its code or test; and `docs/security-review-2026-11.md`,
   the review against it.
 - `docs/ROADMAP.md` covers the year to November 2027 and states the
-  non-goals; `CONTRIBUTING.md` states what a review checks.
+  non-goals; `CONTRIBUTING.md` states what a review checks; ADR 5
+  records the outcome of the `0.0.40` crates.io bootstrap publish.
 - Every source file states its copyright in an `SPDX-FileCopyrightText`
   line.
 
@@ -27,8 +28,15 @@ All notable changes to this crate are recorded here. The format follows
   the commit's timestamp, no random serial number and no build path.
   `docs/REPRODUCING.md` rebuilds a release and gives the expected
   checksums (0.0.40's `.crate` reproduces bit for bit).
-- The publish job uses trusted publishing only; the bootstrap token path
-  that published 0.0.40 is removed.
+- The publish job uses trusted publishing only (the bootstrap token path
+  that published 0.0.40 is removed), and `scripts/verify-release-tag.sh`
+  verifies that release tags target a commit on `main` and carry an SSH
+  signature accepted by `origin/main:KEYS.asc`.
+- `make versions` checks `fuzz/Cargo.lock` with `--locked` and verifies
+  that runtime dependency versions match `Cargo.lock`.
+- `ci/server.ref` advances to crypto-service `v0.0.41` (`a80399e`);
+  locked dependencies move to `url` `2.5.9` (`RUSTSEC-2026-0592`),
+  `zeroize` `1.9.2` and `regex` `1.13.2`.
 
 ### Fixed
 
@@ -40,6 +48,8 @@ All notable changes to this crate are recorded here. The format follows
   `title` and `type` (`char::escape_default`), so server-written error
   text cannot inject newlines or terminal escape sequences into logs,
   while leaving `Problem`'s fields unchanged.
+- `mkdocs.yml` omits the `API reference (main)` nav link until GitHub
+  Pages is enabled.
 
 ## [0.0.40] - 2026-11-16
 
