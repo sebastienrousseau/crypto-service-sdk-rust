@@ -7,6 +7,18 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions move in
 `0.0.1` steps, in lockstep with the Crypto Service SDKs.
 
+## [0.0.42] - 2026-12-05
+
+### Changed
+
+- The crate moves to `0.0.42`, in lockstep with crypto-service
+  `0.0.42`; there is no change to the client API or its behaviour.
+- `ci/server.ref` advances to `f70ed91`, the commit crypto-service
+  tags `v0.0.42`. The OpenAPI contract and the conformance
+  kit are byte-identical to `0.0.41`, so `conformance/` is unchanged.
+- Locked `pin-project-lite` moves from the yanked `0.2.17` to `0.2.19`
+  in `Cargo.lock` and `fuzz/Cargo.lock`.
+
 ## [0.0.41] - 2026-11-30
 
 ### Added

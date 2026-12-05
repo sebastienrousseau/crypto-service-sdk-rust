@@ -64,7 +64,7 @@
 
 ```toml
 [dependencies]
-crypto-service-sdk = "0.0.41"
+crypto-service-sdk = "0.0.42"
 tokio = { version = "1.49", features = ["macros", "rt-multi-thread"] }
 ```
 
