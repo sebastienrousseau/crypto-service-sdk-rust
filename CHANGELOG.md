@@ -7,6 +7,16 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions move in
 `0.0.1` steps, in lockstep with the Crypto Service SDKs.
 
+## [0.0.42] - 2026-12-05
+
+### Changed
+
+- The crate moves to `0.0.42`, in lockstep with crypto-service
+  `0.0.42`; there is no change to the client API or its behaviour.
+- `ci/server.ref` advances to crypto-service `main` at `eaa8100`, the
+  merge of its `0.0.42` work. The OpenAPI contract and the conformance
+  kit are byte-identical to `0.0.41`, so `conformance/` is unchanged.
+
 ## [0.0.41] - 2026-11-30
 
 ### Added

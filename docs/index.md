@@ -9,7 +9,7 @@ the server, which holds the keys and runs the algorithms.
 
 ```toml
 [dependencies]
-crypto-service-sdk = "0.0.41"
+crypto-service-sdk = "0.0.42"
 ```
 
 - [Architecture](ARCHITECTURE.md): how a call travels.

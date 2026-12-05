@@ -186,7 +186,7 @@ dependencies = [
 
 [[package]]
 name = "crypto-service-sdk"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "base64",
  "http",

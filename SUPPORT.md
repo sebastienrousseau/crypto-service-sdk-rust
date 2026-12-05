@@ -7,8 +7,9 @@
 
 | Version | Status | Fixes |
 | :--- | :--- | :--- |
-| `0.0.41` | Current | Yes |
-| `0.0.40` | Previous (upgrade to 0.0.41) | No |
+| `0.0.42` | Current | Yes |
+| `0.0.41` | Previous (upgrade to 0.0.42) | No |
+| `0.0.40` | Previous (upgrade to 0.0.42) | No |
 
 Versions move in `0.0.1` steps, in lockstep with the Crypto Service
 SDKs; the latest release receives fixes, and an older one is fixed by
