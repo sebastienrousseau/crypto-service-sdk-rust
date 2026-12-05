@@ -16,6 +16,8 @@ All notable changes to this crate are recorded here. The format follows
 - `ci/server.ref` advances to crypto-service `main` at `eaa8100`, the
   merge of its `0.0.42` work. The OpenAPI contract and the conformance
   kit are byte-identical to `0.0.41`, so `conformance/` is unchanged.
+- Locked `pin-project-lite` moves from the yanked `0.2.17` to `0.2.19`
+  in `Cargo.lock` and `fuzz/Cargo.lock`.
 
 ## [0.0.41] - 2026-11-30
 
